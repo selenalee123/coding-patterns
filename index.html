@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Coding Patterns</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coding Patterns">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1526">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0d1526;--bg2:#13203a;--card:#1a2a4a;--card2:#22355c;--ink:#f4f7ff;--mut:#a9b8d8;--gold:#ffc94d;--good:#3ddc97;--bad:#ff7a7a;--line:#2e4470;--r:18px}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(900px 500px at 80% -10%,#27457e 0,transparent 60%),radial-gradient(700px 420px at -10% 30%,#3a2a6e 0,transparent 55%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+.wrap{max-width:780px;margin:0 auto;padding:16px 16px 48px}
+@media(min-width:900px){.wrap{max-width:980px}}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:40px}
+.pill .lab{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.spacer{flex:1}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:8px 0 6px;letter-spacing:-.02em}
+h1 .hl{color:var(--gold)}
+.sub{color:var(--mut);font-size:17px;line-height:1.45;margin:0 0 18px;max-width:56ch}
+.playbtn{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#ffb340,#ff7a59);color:#2a1503;border-radius:22px;padding:20px 22px;box-shadow:0 10px 0 #b34a1e,0 18px 34px rgba(0,0,0,.35);margin:0 0 14px;transition:transform .08s}
+.playbtn:active{transform:translateY(6px);box-shadow:0 4px 0 #b34a1e}
+.playbtn .big{font-size:30px;font-weight:900;letter-spacing:.01em}
+.playbtn .small{font-size:15px;font-weight:700;opacity:.85;margin-top:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;width:100%}
+.tile:active{background:var(--card2)}
+.tile .t{font-size:19px;font-weight:800}
+.tile .d{color:var(--mut);font-size:14px;line-height:1.4;margin-top:4px}
+.sec{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:26px 0 12px}
+.world{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.rec{display:inline-block;background:var(--gold);color:#2a1503;font-size:11px;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.whead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:2px}
+.wbadge{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;font-weight:900;color:#10182c}
+.wtitle{font-size:19px;font-weight:850;line-height:1.15}
+.wtag{color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
+.wstars{margin-left:auto;text-align:right;font-weight:800;color:var(--gold);white-space:nowrap}
+.wstars small{display:block;color:var(--mut);font-weight:600}
+.levels{display:none;margin-top:14px}
+.world.open .levels{display:block}
+.path{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lvl{width:64px;height:64px;border-radius:50%;background:var(--card2);border:3px solid var(--line);font-weight:900;font-size:18px;display:grid;place-items:center;position:relative}
+.lvl small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--gold);white-space:nowrap;letter-spacing:1px}
+.lvl.done{border-color:var(--good);background:#173d33}
+.lvl.next{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,77,.25)}
+.lvl.boss{width:76px;height:76px;border-radius:24px;font-size:15px;background:#3a2a10;border-color:#8a6420;color:var(--gold)}
+.lvl.boss.done{background:#4a380f;border-color:var(--gold)}
+.lvl:disabled{opacity:.45;cursor:default}
+.pathwrap{padding-bottom:26px}
+.lvlname{color:var(--mut);font-size:14px;margin-top:8px;min-height:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+.lessoncard h2{margin:0 0 8px;font-size:24px;line-height:1.15}
+.lessoncard p{color:#d7e1f7;font-size:17px;line-height:1.55;margin:0 0 12px}
+.analogy{background:#13294d;border:1px solid #2b4a80;border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.5}
+.analogy b{color:var(--gold)}
+pre.code{background:#0a1120;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.55;margin:12px 0;color:#cfe3ff;white-space:pre}
+pre.code .cm{color:#7d90b8}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.btn{display:block;width:100%;background:linear-gradient(135deg,#ffb340,#ff7a59);color:#2a1503;font-weight:900;font-size:19px;border-radius:16px;padding:16px;box-shadow:0 6px 0 #b34a1e}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b34a1e}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:16px}
+.btnrow{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.progress{height:14px;background:#0a1120;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 16px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#3ddc97,#ffc94d);border-radius:999px;transition:width .35s}
+.qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:14px;font-weight:700}
+.qtype{background:#2b4a80;color:#dbe9ff;border-radius:999px;padding:5px 12px;font-size:13px}
+.combo{color:var(--gold)}
+.qtext{font-size:clamp(20px,4.6vw,26px);font-weight:800;line-height:1.3;margin:12px 0 6px}
+.viz{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.cell{min-width:52px;text-align:center}
+.cell .box{height:56px;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);border-radius:12px;font-size:21px;font-weight:850;padding:0 8px}
+.cell.hl .box{border-color:var(--gold);background:#4a380f;color:var(--gold)}
+.cell.win .box{border-color:var(--good);background:#173d33;color:#b9f4dd}
+.cell.dim{opacity:.4}
+.cell .ptr{font-size:14px;font-weight:900;color:var(--gold);height:20px;margin-top:4px}
+.cell .idx{font-size:12px;color:var(--mut)}
+.viznote{color:var(--mut);font-size:15px;margin:4px 0 8px}
+.opts{display:grid;gap:10px;margin-top:16px}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.4;width:100%}
+.opt code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.opt:active{border-color:var(--gold)}
+.opt.right{border-color:var(--good);background:#173d33}
+.opt.wrong{border-color:var(--bad);background:#47222b}
+.opt:disabled{opacity:.85;cursor:default}
+.feedback{border-radius:16px;padding:16px 18px;margin-top:16px;font-size:17px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#14382e;border:1px solid #256b54}
+.feedback.bad{background:#3d2230;border:1px solid #7a3a4d}
+.feedback .fh{font-weight:900;font-size:19px;margin-bottom:4px}
+.feedback.good .fh{color:var(--good)} .feedback.bad .fh{color:var(--bad)}
+.feedback .xp{color:var(--gold);font-weight:800}
+.starsbig{font-size:52px;letter-spacing:8px;color:var(--gold);text-align:center;margin:10px 0}
+.center{text-align:center}
+.bigscore{font-size:56px;font-weight:950;text-align:center;line-height:1}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.trophy{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.trophy.off{opacity:.45}
+.trophy .ic{font-size:34px}
+.trophy .tn{font-weight:850;margin-top:6px}
+.trophy .td{color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px}
+.timerbar{height:12px;background:#0a1120;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.timerbar i{display:block;height:100%;background:var(--gold);transition:width .2s linear}
+.backbtn{color:var(--mut);font-weight:800;padding:10px 4px;font-size:16px}
+.foot{color:var(--mut);font-size:14px;line-height:1.6;margin-top:30px}
+.resetbtn{color:var(--bad);font-weight:800;border:1px solid #7a3a4d;border-radius:12px;padding:12px 18px;background:#2a1620}
+.hidden{display:none!important}
+.kbdnote{color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* Coding Pattern Game - fully offline, no external requests. Progress in localStorage. */
+var SAVE_KEY="coding-pattern-game-v1";
+function loadState(){try{var s=localStorage.getItem(SAVE_KEY);if(s)return JSON.parse(s);}catch(e){}return null;}
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+var S=loadState()||{xp:0,stars:{},miss:{},seenLesson:{},days:[],answered:0,correct:0,bestCombo:0,dailyBest:0,bosses:{}};
+/* Migration (Dec 20 2026): every world/level is open — keep XP/stars/streak exactly as saved. */
+S.stars=S.stars||{};S.miss=S.miss||{};S.days=S.days||[];S.bosses=S.bosses||{};S.allUnlocked=true;
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function touchDay(){var t=todayStr();if(S.days.indexOf(t)<0){S.days.push(t);saveState();}}
+function streak(){var set={};S.days.forEach(function(d){set[d]=1;});var n=0,d=new Date();function key(x){return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate();}if(!set[key(d)])d.setDate(d.getDate()-1);while(set[key(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+/* Question helper: Q(type, question, options, correctIndex, why, extra{arr,hl,win,ptr,note,code}) */
+function Q(t,q,opts,a,why,x){var o={t:t,q:q,opts:opts,a:a,why:why};if(x)for(var k in x)o[k]=x[k];return o;}
+var WORLDS=[
+{name:"Basics",icon:"0",color:"#7ee0c3",tag:"Interview format, Python essentials, Big-O, recursion — the ground everything stands on.",
+ lessons:[
+  {h:"How a coding interview actually works",p:"You get one problem, ~35 minutes, and a human watching how you think. The winning order: clarify the problem, say the slow brute-force idea out loud, find the pattern that speeds it up, code it, then test with a small example. Talking beats silent genius.",a:"Think of it like a cooking show: narrate what you're doing and why. The judges score the process, not just the dish."},
+  {h:"Your Python toolbox",p:"Four tools do 80% of interview work. A list keeps order. A dict maps key → value with instant lookup. A set answers 'have I seen this?' instantly. Counter counts things for you. If you remember nothing else: dict and set lookups are O(1) — basically free.",a:"A dict is a coat-check: hand over a ticket (key), get your coat (value) instantly, no searching the rack."},
+  {h:"Big-O: how pain grows",p:"Big-O describes how runtime grows as input grows. O(n): double the input, double the time. O(n²): double the input, quadruple the time — checking every pair. O(log n): halve the problem each step, like binary search. Interviewers want you to kill the n².",a:"O(n²) is shaking hands with everyone at a party: 10 people = 45 handshakes, 100 people = 4,950. It explodes."},
+  {h:"Recursion: smaller copy of yourself",p:"A recursive function solves a problem by calling itself on a smaller piece, until a base case so small it answers directly. Two parts, always: the base case (stop!) and the recursive step (shrink!). Forget the base case and Python recurses forever.",a:"Russian dolls: open one, find a smaller doll, repeat — until the tiniest doll that doesn't open. That's the base case."}],
+ qs:[
+  Q("Trace","What does this print?",["[1, 2, 3]","[0, 1, 2]","[1, 2]","[0, 1, 2, 3]"],1,"range(3) produces 0, 1, 2 — it stops before 3.",{code:"print(list(range(3)))"}),
+  Q("Trace","nums = [10, 20, 30]. What is nums[-1]?",["10","20","30","Error"],2,"Negative indexes count from the end: -1 is the last item.",{arr:[10,20,30],hl:[2]}),
+  Q("Spot it","You need to check 'have I seen this value before?' thousands of times. Best tool?",["A list, scanning it each time","A set","Sorting every time","A string"],1,"Set lookup is O(1) — instant, no scanning."),
+  Q("Trace","What does this print?",["2","3","{'a': 2, 'b': 1}","Error"],2,"Counter counts occurrences: 'a' appears twice, 'b' once.",{code:"from collections import Counter\nprint(Counter('aab'))"}),
+  Q("Big-O","Checking every pair in a list of n items is…",["O(n)","O(log n)","O(n²)","O(1)"],2,"Each of n items pairs with n others: n × n = n²."),
+  Q("Big-O","n doubles from 100 to 200. An O(n²) algorithm gets how much slower?",["2× slower","4× slower","Same speed","100× slower"],1,"(2n)² = 4n². Doubling input quadruples O(n²) work."),
+  Q("Trace","What does this print?",["6","5","3","Error"],0,"f(3) = 3 + f(2) = 3 + 2 + f(1) = 3 + 2 + 1 + f(0)=0 → 6.",{code:"def f(n):\n    if n == 0: return 0\n    return n + f(n - 1)\nprint(f(3))"}),
+  Q("Trap vs correct","Which recursion is broken?",["def f(n):\n    if n==0: return 0\n    return n + f(n-1)","def f(n):\n    return n + f(n-1)","def f(n):\n    if n==0: return 0\n    return f(n-1)","Both A and C"],1,"No base case — it recurses past 0 forever. Every recursion needs a stop."),
+  Q("Trace","s = 'hello'. What is s[1:3]?",["'hel'","'el'","'ell'","'he'"],1,"Slicing s[1:3] takes indexes 1 and 2, stopping before 3.",{arr:["h","e","l","l","o"],win:[1,2]}),
+  Q("Fill the line","Loop with both index and value:",["for i, x in enumerate(nums):","for i, x in nums:","for x in range(nums):","for i in enumerate(x):"],0,"enumerate gives (index, value) pairs — the interview workhorse."),
+  Q("Trace","What does 7 // 2 give in Python?",["3.5","3","4","Error"],1,"// is floor division: 7/2 = 3.5, floored to 3. Binary search lives on this."),
+  Q("Spot it","First move when given an interview problem?",["Start coding immediately","Clarify inputs, outputs, edge cases","Memorize the answer","Ask for a different problem"],1,"Clarify first: empty input? duplicates? sorted? It prevents coding the wrong problem."),
+  Q("Trace","d = {'a': 1}. What does d.get('b', 0) return?",["Error","None","0","1"],2,".get(key, default) returns the default instead of crashing — perfect for counting."),
+  Q("Big-O","Halving the search space each step (binary search) is…",["O(n)","O(log n)","O(n log n)","O(n²)"],1,"1,000,000 items → ~20 halvings. That's log n."),
+  Q("Trace","What does this print?",["[3, 1, 2]","[1, 2, 3]","[2, 1, 3]","Error"],1,"sorted() returns a new sorted list; the original is untouched.",{code:"print(sorted([3, 1, 2]))"}),
+  Q("Fill the line","Count letters in a string, the lazy way:",["counts = Counter(s)","counts = dict(s)","counts = set(s)","counts = list(s)"],0,"Counter(s) builds the whole frequency dict in one line.")
+ ]},
+{name:"Hash Map",icon:"H",color:"#ffc94d",tag:"'Have I seen the partner I need?' — trade memory for speed.",
+ lessons:[
+  {h:"The coat-check trick",p:"Two Sum: find two numbers adding to a target. Brute force checks every pair, O(n²). The hash map way: for each number x, compute the partner you need (target − x) and ask the map 'have I seen it?' One pass, O(n).",a:"Instead of scanning the whole party for your dance partner, you check the guest list — instant answer."},
+  {h:"Check BEFORE you store",p:"Order matters: check if the partner exists first, then store yourself. Store first and a number can pair with itself — [5, 1, 5] target 10 must use both 5s, not the first 5 twice.",a:"Don't put your own name on the guest list before checking if your partner already arrived."},
+  {h:"The template to memorize",p:"seen = {}\nfor i, x in enumerate(nums):\n    need = target - x\n    if need in seen: return [seen[need], i]\n    seen[x] = i\n\nRecognition cue: pair / duplicate / count / 'seen before' + array NOT sorted → Hash Map.",a:"One sentence to say in the interview: 'I'll store values I've seen in a hash map for O(1) partner lookup.'"}],
+ qs:[
+  Q("Predict","Two Sum, target 9. You're at 2 (index 0). What partner do you need?",["9","7","2","11"],1,"need = target − x = 9 − 2 = 7. Not seen yet, so store {2: 0}.",{arr:[2,7,11,15],hl:[0],note:"target = 9"}),
+  Q("Predict","seen = {2: 0}, now x = 7, target 9. What happens?",["Store 7 and continue","need = 2, found at index 0 → return [0, 1]","need = 16, not found","Crash"],1,"need = 9 − 7 = 2, and 2 is in seen. Done in one pass.",{arr:[2,7,11,15],win:[0,1],note:"target = 9"}),
+  Q("Trap vs correct","[5, 1, 5], target 10. Correct answer?",["[0, 0] — first 5 pairs with itself","[0, 2] — the two 5s","[1, 2]","No pair"],1,"Check-before-store stops self-pairing; the second 5 finds the first.",{arr:[5,1,5],win:[0,2],note:"target = 10"}),
+  Q("Spot it","'Find if any value appears twice.' Pattern?",["Two Pointers","Hash Map / Set","Binary Search","Heap"],1,"'Have I seen this before?' is the hash set's whole job."),
+  Q("Spot it","'Group anagrams together' (eat, tea, ate…). Key insight?",["Sort each word; anagrams share the sorted key in a dict","Binary search each word","Sliding window","Stack"],0,"eat/tea/ate all sort to 'aet' — use that as the dict key."),
+  Q("Fill the line","Complete Two Sum:",["need = target - x","need = target + x","need = x - target","need = target * x"],0,"Partner = target minus current value.",{code:"for i, x in enumerate(nums):\n    ___\n    if need in seen: return [seen[need], i]\n    seen[x] = i"}),
+  Q("Order the lines","Correct order inside the loop?",["compute need → check seen → store x","store x → compute need → check seen","check seen → store x → compute need","store x → check seen → compute need"],0,"Compute, check, then store — storing first allows self-pairing."),
+  Q("Trace","What does this return for [3, 2, 4], target 6?",["[0, 1]","[0, 2]","[1, 2]","[2, 2]"],2,"3 needs 3 (no), 2 needs 4 (no), 4 needs 2 → yes at index 1. Return [1, 2].",{arr:[3,2,4],win:[1,2],note:"target = 6"}),
+  Q("Big-O","Hash map Two Sum runs in…",["O(n²)","O(n) time, O(n) space","O(log n)","O(1) space"],1,"One pass, and the map can hold up to n entries."),
+  Q("Spot it","Array is SORTED and asks for a pair summing to target. Usually…",["Hash Map","Two Pointers","Backtracking","DP"],1,"Sorted is the Two Pointers cue; unsorted pair → Hash Map."),
+  Q("Trace","Counter('banana')['a'] = ?",["2","3","1","Error"],1,"b-a-n-a-n-a: three a's."),
+  Q("Predict","seen = {3: 0, 2: 1}, x = 4, target 6. need = ?",["2 → found, return [1, 2]","3 → found, return [0, 2]","10 → not found","4 → self-pair"],0,"need = 6 − 4 = 2, stored at index 1.",{arr:[3,2,4],hl:[2],note:"target = 6"})
+ ]},
+{name:"Two Pointers",icon:"⇄",color:"#6ec3ff",tag:"Sorted array? Squeeze from both ends and discard safely.",
+ lessons:[
+  {h:"Squeeze the sorted array",p:"Pair sum in a sorted array: left pointer at the smallest, right at the biggest. Sum too small → move left up. Sum too big → move right down. Each move safely discards a value that can never work.",a:"Like adjusting shower temperature: too cold, turn one way; too hot, turn the other. Sorted order tells you which way."},
+  {h:"Why discarding is safe",p:"If smallest + biggest is already too big, the biggest paired with anything else is even bigger — discard it forever. That logic only works because the array is sorted. Unsorted? Use a Hash Map instead.",a:"Say it in the interview: 'Sorted order lets me discard one end safely each step, so it's O(n).'"},
+  {h:"The template + cousins",p:"l, r = 0, len(nums) - 1\nwhile l < r:\n    s = nums[l] + nums[r]\n    if s == target: return [l, r]\n    elif s < target: l += 1\n    else: r -= 1\n\nCousins: palindrome check (ends meet), container with most water, remove duplicates (slow/fast same direction).",a:"Recognition cue: sorted + pair / palindrome / container → Two Pointers."}],
+ qs:[
+  Q("Predict","[1, 2, 4, 6, 10], target 8. L=1, R=10, sum=11. Move?",["L right →","← R left","Both move","Done"],1,"11 > 8, too big. 10 can never work — move R left.",{arr:[1,2,4,6,10],ptr:{0:"L",4:"R"},note:"target = 8"}),
+  Q("Predict","[1, 3, 5, 7, 9], target 12. L=1, R=9, sum=10. Move?",["L right →","← R left","Done, found it","Restart"],0,"10 < 12, too small. 1 can never work — move L right. Next: 3+9=12 ✓",{arr:[1,3,5,7,9],ptr:{0:"L",4:"R"},note:"target = 12"}),
+  Q("Spot it","'Is this string a palindrome?' Pattern?",["Hash Map","Two Pointers from both ends","Heap","DP"],1,"Compare ends, step inward — classic two pointers."),
+  Q("Trap vs correct","Two pointers pair-sum on an UNSORTED array?",["Works fine","Broken — discarding isn't safe without sorted order","Works if you move both","Works for small arrays"],1,"The discard logic depends entirely on sorted order. Unsorted → Hash Map."),
+  Q("Trace","Palindrome check 'racecar': first comparison?",["r vs r ✓, step inward","r vs a ✗","e vs e","c vs a"],0,"Ends match (r = r), both pointers step in.",{arr:["r","a","c","e","c","a","r"],ptr:{0:"L",6:"R"}}),
+  Q("Fill the line","Sum too small, so…",["l += 1","r -= 1","l -= 1","break"],0,"Too small → raise the small end: l += 1.",{code:"if s == target: return [l, r]\nelif s < target: ___\nelse: r -= 1"}),
+  Q("Spot it","'Container with most water' — two walls, maximize area. Pattern?",["Sliding Window","Two Pointers, move the shorter wall","Binary Search","Stack"],1,"Move the shorter wall inward; the taller one might pair better."),
+  Q("Predict","Container heights [1, 8, 6, 2, 5]. L wall=1, R wall=5. Move which?",["Move L (shorter wall)","Move R (taller wall)","Both","Stop"],0,"Area is capped by the shorter wall (1). Only moving it can help.",{arr:[1,8,6,2,5],ptr:{0:"L",4:"R"}}),
+  Q("Big-O","Two pointers pair-sum is…",["O(n²)","O(n) time, O(1) space","O(n log n)","O(n) space"],1,"Each pointer moves at most n steps; no extra storage."),
+  Q("Order the lines","Palindrome check loop order?",["while l<r → compare s[l],s[r] → l+=1, r-=1","l+=1 → compare → while","compare → while → return True always","while l<r → return True → compare"],0,"Loop while pointers haven't crossed, compare, step inward."),
+  Q("Trace","[2, 7, 11, 15] sorted, target 9. Steps?",["2+15 too big, 2+11 too big, 2+7 ✓","[0,3] immediately","2+7 first try","No pair"],0,"R walks down: 17, 13, then 2+7=9 ✓.",{arr:[2,7,11,15],ptr:{0:"L",3:"R"},note:"target = 9"}),
+  Q("Spot it","Remove duplicates in-place from a sorted array. Pointers?",["Opposite ends","Slow + fast, same direction","One pointer only","Three pointers"],1,"Fast scans; slow marks where the next unique value goes.")
+ ]},
+{name:"Sliding Window",icon:"▭",color:"#b18cff",tag:"Longest/shortest contiguous chunk — grow right, shrink left.",
+ lessons:[
+  {h:"The caterpillar window",p:"Problems about the longest/shortest contiguous subarray or substring: keep a window [l..r]. Grow r one step at a time. If the window breaks the rule, shrink from l until it's valid again. Each element enters and leaves once → O(n).",a:"A caterpillar: head stretches forward, tail catches up when the body gets too stretched. It never teleports."},
+  {h:"The right side never skips",p:"Tempting trap: when a repeat appears, skip the new character. That breaks contiguity — you're secretly counting a non-substring. Correct move: shrink from the left until the repeat is gone. The left side does the fixing.",a:"In 'pwwkew' the answer is 3 ('wke'), not 4. Skipping the second w fakes a longer substring."},
+  {h:"The template",p:"seen = set(); l = best = 0\nfor r, ch in enumerate(s):\n    while ch in seen:      # rule broken\n        seen.remove(s[l]); l += 1\n    seen.add(ch)\n    best = max(best, r - l + 1)\n\nNote while, not if — sometimes you shrink twice. Cue: longest/shortest + contiguous + a condition → Sliding Window.",a:"Fixed-size windows (sum of every 3) are the easy cousin: add the new, subtract the leaving."}],
+ qs:[
+  Q("Predict","s='abcabcbb', window='abc', next char is 'a' (repeat). Do what?",["Skip the new 'a'","Shrink from left: drop old 'a', window='bca'","Restart window empty","Stop, answer is 3"],1,"Shrink from the left until the repeat is gone. Right side never skips.",{arr:["a","b","c","a","b","c","b","b"],win:[0,1,2],hl:[3]}),
+  Q("Trace","Longest substring without repeats in 'abcabcbb'?",["2","3","4","6"],1,"'abc' (or 'bca', 'cab') — length 3."),
+  Q("Trace","Longest unique substring in 'pwwkew'?",["4","3","2","5"],1,"'wke' or 'kew' = 3. Skipping a w would fake 4 — that's the trap."),
+  Q("Predict","s='abca', window='abc', next='a'. After fixing, window is?",["'abc'","'bca'","'a'","'abca'"],1,"Drop the old 'a' from the left, keep the new one: 'bca'.",{arr:["a","b","c","a"],win:[0,1,2],hl:[3]}),
+  Q("Spot it","'Longest subarray with sum ≤ K' (positive numbers). Pattern?",["Binary Search","Sliding Window","Heap","Backtracking"],1,"Longest + contiguous + condition = sliding window."),
+  Q("Trap vs correct","Shrink step: while or if?",["if — shrink once max","while — may need to shrink several times","Either, same thing","for loop over all"],1,"'pww' needs two shrinks for one character. while, not if."),
+  Q("Fill the line","Window length from l to r inclusive:",["r - l","r - l + 1","r + l","l - r + 1"],1,"Inclusive both ends: length = r − l + 1. Classic off-by-one.",{code:"best = max(best, ___)"}),
+  Q("Trace","Fixed window size 3 over [2,1,5,1,3]. First window sum, then slide: new sum?",["8, then 7","8, then 9","6, then 7","8, then 8"],0,"2+1+5=8. Slide: 8 − 2 (leaving) + 1 (entering) = 7.",{arr:[2,1,5,1,3],win:[0,1,2]}),
+  Q("Spot it","'Minimum window substring containing all of t.' Pattern?",["Sliding Window","Two Pointers opposite ends","DP","Graph BFS"],0,"Shortest contiguous chunk satisfying a condition — window shrinks greedily."),
+  Q("Big-O","Sliding window over n elements is…",["O(n²) — nested loops","O(n) — each element enters/leaves once","O(log n)","O(n log n)"],1,"Looks nested, but l only moves forward n times total."),
+  Q("Predict","Window 'pw', next char 'w' repeats. Shrink steps?",["Drop 'p' → still invalid → drop old 'w' → window 'w'","Drop 'p' only, done","Skip new 'w'","Clear everything"],0,"Two shrinks for one character — that's why it's a while loop.",{arr:["p","w","w","k","e","w"],win:[0,1],hl:[2]}),
+  Q("Spot it","Subsequence (not contiguous) longest problem — window?",["Yes, always","No — non-contiguous usually means DP","Only for strings","Only if sorted"],1,"Window needs contiguity. Gaps allowed → think DP.")
+ ]}
+];
+WORLDS.push(
+{name:"Binary Search",icon:"⌖",color:"#ff9e6e",tag:"Sorted? Halve the problem every step. 1M items, ~20 guesses.",
+ lessons:[
+  {h:"The phone-book move",p:"Searching a sorted list: check the middle. Too small? The answer is in the right half. Too big? Left half. Each step throws away half the remaining items — O(log n).",a:"Finding a name in a phone book: open the middle, decide left or right, repeat. Nobody reads page by page."},
+  {h:"lo, hi, mid — and no infinite loops",p:"lo, hi = 0, len(nums) - 1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    if nums[mid] == target: return mid\n    elif nums[mid] < target: lo = mid + 1\n    else: hi = mid - 1\n\nThe +1 / −1 matter: mid is already checked, exclude it or you loop forever.",a:"Cue: sorted + find / first / last / minimum feasible → Binary Search. Even 'minimum speed to finish in H hours' is binary search on the answer."},
+  {h:"Binary search on the answer",p:"Advanced move: when a yes/no check is monotonic (if speed 5 works, speed 6 works), binary search the smallest value that passes. Koko eating bananas, ship capacity, split array — all this shape.",a:"Ask: 'If I guess X, can I quickly check if X works, and does bigger always stay working?' Then binary search X."}],
+ qs:[
+  Q("Predict","[1,3,5,7,9,11], target 9. lo=0, hi=5, mid=2 (value 5). Next?",["hi = 1","lo = 3","Return 2","mid stays 2"],1,"5 < 9, answer is right: lo = mid + 1 = 3.",{arr:[1,3,5,7,9,11],hl:[2],ptr:{0:"lo",5:"hi"},note:"target = 9"}),
+  Q("Trace","mid when lo=3, hi=5?",["3","4","5","8"],1,"(3 + 5) // 2 = 4."),
+  Q("Trap vs correct","nums[mid] < target, update lo how?",["lo = mid","lo = mid + 1","lo += 0","hi = mid"],1,"mid is already ruled out. lo = mid can loop forever."),
+  Q("Spot it","'Find target in sorted array, O(log n) required.' Pattern?",["Hash Map","Binary Search","Two Pointers","Heap"],1,"Sorted + log n demand = binary search, always."),
+  Q("Big-O","Binary search on 1,000,000 items takes about…",["1,000,000 steps","1,000 steps","20 steps","100 steps"],2,"2^20 ≈ 1,000,000, so ~20 halvings."),
+  Q("Fill the line","Midpoint, integer division:",["mid = (lo + hi) // 2","mid = (lo + hi) / 2","mid = lo + hi // 2","mid = hi - lo"],0,"// keeps it an integer index. / gives a float — crash.",{code:"while lo <= hi:\n    ___\n    if nums[mid] == target: return mid"}),
+  Q("Predict","[2,4,6,8], target 7 (not present). Loop ends when?",["lo > hi → return -1","lo == hi forever","mid == 7","hi < 0 only"],0,"Search space empties (lo passes hi) → not found, return −1.",{arr:[2,4,6,8],note:"target = 7"}),
+  Q("Spot it","'Minimum eating speed to finish in H hours.' Pattern?",["DP","Binary Search on the answer","Greedy sort","Stack"],1,"Monotonic check (faster always works) → binary search the speed."),
+  Q("Trace","First occurrence of 5 in [1,5,5,5,9]: when mid hits a 5, you…",["Return immediately","Record it, keep searching left (hi = mid − 1)","Search right","Stop, duplicates break it"],1,"For first occurrence, save the hit and keep squeezing left.",{arr:[1,5,5,5,9],hl:[2]}),
+  Q("Order the lines","Binary search loop order?",["compute mid → compare → move lo/hi past mid","move lo → compute mid → compare","compare → compute mid → return","return mid → compute mid"],0,"Mid first, compare, then discard half including mid."),
+  Q("Spot it","Rotated sorted array [4,5,6,7,0,1,2], find target. Approach?",["Linear scan only","Binary search — one half is always sorted","Hash map","Sort it again"],1,"Check which half is sorted, decide if target lives there."),
+  Q("Predict","lo=0, hi=7. After one 'too small' step with mid=3, new range size?",["8","4","3","7"],1,"lo becomes 4, range is indexes 4–7: 4 items. Halved.")
+ ]},
+{name:"Stack",icon:"▤",color:"#ff7a9e",tag:"Last in, first out. Matching brackets and 'next greater' live here.",
+ lessons:[
+  {h:"The plate stack",p:"A stack: push on top, pop from top — last in, first out. In Python it's just a list: append() pushes, pop() pops, stack[-1] peeks. Perfect for anything nested or 'most recent unmatched thing'.",a:"A stack of plates: you can only take the top one — the last plate you put down."},
+  {h:"Valid parentheses",p:"Scan the string. Opening bracket? Push it. Closing bracket? It must match the top of the stack — pop it. Mismatch or empty stack → invalid. End with empty stack → valid. '([)]' fails because ) meets [ on top.",a:"Like nesting dolls: the last one opened must be the first one closed."},
+  {h:"Monotonic stack: next greater element",p:"Keep a stack of values in decreasing order. When a bigger value arrives, it pops everything smaller — and for each popped item, this new value IS its 'next greater'. Daily Temperatures is this exact shape. Each item pushes/pops once → O(n).",a:"Cue: 'next greater / smaller', 'days until warmer', 'largest rectangle' → monotonic stack."}],
+ qs:[
+  Q("Predict","Valid parens, s='([)]'. Stack top is '[' and next char is ')'. Verdict?",["Match, pop","Mismatch → invalid","Push ')'","Skip it"],1,") must match '(' but top is '['. Invalid — nesting order broken.",{arr:["(","[",")","]"],hl:[1,2]}),
+  Q("Trace","Push 1, push 2, pop, push 3. Stack top now?",["1","2","3","Empty"],2,"Pop removed 2; push 3 puts 3 on top: [1, 3]."),
+  Q("Spot it","'Days until a warmer temperature for each day.' Pattern?",["Sliding Window","Monotonic Stack","Heap","DP"],1,"'Next greater element' in disguise — monotonic stack."),
+  Q("Trace","s='()[]{}'. Valid?",["Yes — each closer matches the top","No","Only if sorted","Depends"],0,"Each pair opens and closes cleanly; stack ends empty."),
+  Q("Fill the line","Peek at the top without removing:",["stack[-1]","stack[0]","stack.pop()","stack.top()"],0,"stack[-1] is the top. pop() would remove it.",{code:"if stack and stack[-1] == match:\n    stack.pop()"}),
+  Q("Trap vs correct","Closing bracket arrives, stack is empty. Means?",["Valid so far","Invalid — nothing to match","Push it","Ignore it"],1,"A closer with no opener can never be fixed. Invalid."),
+  Q("Predict","Monotonic (decreasing) stack [5, 3, 1], new value 4 arrives. Pops?",["None","Pop 1 and 3; 4 is their next greater; stack [5, 4]","Pop everything","Pop 5"],1,"4 beats 1 and 3 (their next greater), but not 5.",{arr:[5,3,1],hl:[2],note:"new value = 4"}),
+  Q("Spot it","Evaluate '3 4 + 2 *' (postfix / RPN). Pattern?",["Queue","Stack","Binary Search","Graph"],1,"Push numbers; operator pops two, pushes result. (3+4)*2 = 14."),
+  Q("Trace","RPN: push 3, push 4, see '+'. Stack becomes?",["[3, 4, +]","[7]","[12]","[3]"],1,"Pop 4 and 3, push 3+4=7."),
+  Q("Big-O","Monotonic stack over n items is…",["O(n²)","O(n) — each item pushes/pops once","O(n log n)","O(log n)"],1,"Amortized: total pops across the whole run ≤ n."),
+  Q("Order the lines","Valid parentheses, per character?",["opener → push; closer → check top, pop","closer → push; opener → pop","push everything, sort at end","pop first, then push"],0,"Openers wait on the stack; closers must match the most recent opener."),
+  Q("Spot it","'Min stack: getMin() in O(1).' Trick?",["Sort on each push","Store (value, min-so-far) pairs","Use a heap instead","Scan when asked"],1,"Each entry remembers the minimum up to that point.")
+ ]},
+{name:"Linked List",icon:"⛓",color:"#5fd4ff",tag:"Fast & slow pointers, dummy heads, and reversing arrows.",
+ lessons:[
+  {h:"Nodes and arrows",p:"A linked list is nodes, each holding a value and a next pointer. No indexes — you walk from the head. Insert/delete is O(1) once you're there, but finding a position is O(n).",a:"A treasure hunt: each clue points to the next clue. No skipping ahead."},
+  {h:"Fast & slow: the tortoise and hare",p:"Two pointers: slow moves 1 step, fast moves 2. Cycle detection: if there's a loop, fast eventually laps slow — they meet. Middle of list: when fast reaches the end, slow is at the middle. One pass, O(1) space.",a:"Two runners on a circular track: the fast one always eventually catches the slow one from behind."},
+  {h:"Reverse + dummy head",p:"Reverse: prev=None, curr=head; while curr: nxt=curr.next; curr.next=prev; prev=curr; curr=nxt. Save next BEFORE flipping the arrow. Dummy head: a fake node before the real head so deleting the head needs no special case.",a:"Cue: cycle / middle / nth from end → fast & slow. Deleting nodes → dummy head."}],
+ qs:[
+  Q("Predict","Cycle check: slow at node 2, fast at node 4 (moving 1 vs 2). If there's a cycle…",["They never meet","Fast laps slow — they meet","Slow catches fast","Both stop"],1,"On a loop, the faster runner always catches up from behind."),
+  Q("Spot it","'Find the middle node in one pass.' Pattern?",["Hash Map","Fast & slow pointers","Binary Search","Stack"],1,"Fast moves 2×; when it ends, slow is at the middle."),
+  Q("Trace","List 1→2→3→4→5. Slow/fast start at 1. Fast ends past 5; slow is at?",["2","3","4","5"],1,"Slow steps: 1→2→3 while fast goes 1→3→5→past end. Middle = 3.",{arr:[1,2,3,4,5],ptr:{2:"slow"}}),
+  Q("Fill the line","Reversing: before flipping curr.next, you must…",["nxt = curr.next  # save it first","curr.next = None","prev = None","return curr"],0,"Flip first and you lose the rest of the list forever.",{code:"while curr:\n    ___\n    curr.next = prev\n    prev = curr\n    curr = nxt"}),
+  Q("Trap vs correct","Why a dummy head node?",["Speed","Deleting the real head needs no special case","Sorting","Cycle detection"],1,"Every node, including the old head, now has a 'previous' node."),
+  Q("Spot it","'Remove nth node from the end, one pass.' Trick?",["Count length first, always two passes","Fast pointer starts n steps ahead; move both","Reverse the list","Hash map of nodes"],1,"Gap of n between pointers; when fast ends, slow is just before the target."),
+  Q("Trace","Reverse 1→2→3. Final head and order?",["1→2→3","3→2→1","2→1→3","3→1→2"],1,"Every arrow flips; old tail (3) becomes the head."),
+  Q("Predict","Merge two sorted lists 1→3 and 2→4. First node picked?",["1 (smaller head)","2","3","4"],0,"Compare heads, take the smaller, advance that list. Like merge sort.",{arr:[1,3],note:"list A heads vs list B: 2→4"}),
+  Q("Big-O","Finding the middle with fast/slow is…",["O(n) time, O(1) space","O(n) space","O(n²)","O(log n)"],0,"One walk, two pointers, nothing stored."),
+  Q("Order the lines","Reverse loop body order?",["save nxt → flip arrow → prev=curr → curr=nxt","flip arrow → save nxt → curr=nxt","prev=curr → flip → save nxt","curr=nxt → flip → prev=curr"],0,"Save, flip, advance prev, advance curr. In that order."),
+  Q("Spot it","Fast pointer hits None (no cycle). Conclusion?",["There is a cycle","No cycle — list ends","Restart both","Slow is at head"],1,"Reaching the end proves there's no loop."),
+  Q("Trace","Delete node with value 2 from 1→2→3 (dummy→1). You rewire…",["1.next = 3","2.next = 1","dummy.next = 3","3.next = 2"],0,"Previous node's next skips over the deleted node: 1→3.")
+ ]},
+{name:"Trees",icon:"♣",color:"#8fe388",tag:"DFS goes deep, BFS goes level by level. Recursion is home here.",
+ lessons:[
+  {h:"Trees are recursion-shaped",p:"A binary tree node has val, left, right. Almost every tree problem is: solve left subtree, solve right subtree, combine. Base case: None returns the neutral answer (0 for height/count, True for validity checks).",a:"A family tree: to count everyone below you, count your left branch + right branch + yourself."},
+  {h:"DFS orders + BFS levels",p:"DFS: preorder (node, left, right), inorder (left, node, right — sorted order in a BST!), postorder (left, right, node). BFS: queue, level by level — use it for 'level order' or shortest path in a tree.",a:"DFS = exploring one cave tunnel to the end. BFS = checking every room on this floor before going downstairs."},
+  {h:"Height template",p:"def height(node):\n    if not node: return 0\n    return 1 + max(height(node.left),\n                   height(node.right))\n\nMax depth, diameter, balanced check — all variations: recurse both sides, combine with max/sum.",a:"Cue: 'level by level' → BFS queue. 'Path / depth / subtree' → DFS recursion."}],
+ qs:[
+  Q("Trace","Tree: root 1, left 2, right 3. Preorder traversal?",["2, 1, 3","1, 2, 3","2, 3, 1","1, 3, 2"],1,"Preorder = node first, then left, then right: 1, 2, 3."),
+  Q("Trace","Same tree (1; left 2, right 3). Inorder?",["1, 2, 3","2, 1, 3","3, 1, 2","2, 3, 1"],1,"Inorder = left, node, right: 2, 1, 3."),
+  Q("Spot it","'Return nodes level by level.' Pattern?",["DFS recursion","BFS with a queue","Stack","Heap"],1,"Level order = BFS. Snapshot queue size per level."),
+  Q("Fill the line","Height base case:",["if not node: return 0","if not node: return 1","if not node: return -1 always","No base case needed"],0,"Empty tree has height 0; a leaf then gets 1 + max(0,0) = 1.",{code:"def height(node):\n    ___\n    return 1 + max(height(node.left), height(node.right))"}),
+  Q("Trace","Height of root with only a left child (a leaf)?",["1","2","3","0"],1,"Leaf height 1; root = 1 + max(1, 0) = 2."),
+  Q("Spot it","BST: inorder traversal gives…",["Random order","Sorted ascending order","Reverse order","Level order"],1,"BST property + inorder = sorted. A favorite interview fact."),
+  Q("Predict","BST search for 7: root 5, go right to 9, 7 < 9 so go…",["Right again","Left","Stop, not found","Back to root"],1,"In a BST, smaller goes left, bigger goes right. 7 < 9 → left."),
+  Q("Trap vs correct","Validating a BST: checking only parent vs children is…",["Enough","Not enough — must respect ancestor bounds","Enough if balanced","Enough for small trees"],1,"A node deep in the left subtree must be < root too. Pass (low, high) bounds down."),
+  Q("Spot it","'Maximum depth of tree.' Pattern?",["BFS only","DFS: 1 + max(left, right)","Binary search","Greedy"],1,"Classic recursion: combine both subtree depths."),
+  Q("Trace","BFS level order of root 1, children 2,3, and 2's child 4?",["[[1],[2,3],[4]]","[[1],[2],[3],[4]]","[1,2,4,3]","[[4],[2,3],[1]]"],0,"Level 0: [1], level 1: [2,3], level 2: [4]."),
+  Q("Order the lines","DFS inorder function order?",["recurse left → visit node → recurse right","visit → left → right","left → right → visit","right → node → left"],0,"In-order: left subtree, then node, then right subtree."),
+  Q("Big-O","Visiting every node once (DFS or BFS) is…",["O(n²)","O(n)","O(log n)","O(1)"],1,"Each node processed once. Space is O(height) for DFS recursion.")
+ ]}
+);
+WORLDS.push(
+{name:"Graphs & Grid",icon:"✦",color:"#ffd166",tag:"BFS finds shortest paths; DFS floods regions. Always mark visited.",
+ lessons:[
+  {h:"Grids are graphs in disguise",p:"Each cell is a node; neighbors are up/down/left/right. Number of Islands: scan cells, when you find land, flood-fill (DFS/BFS) the whole island and mark it visited, count += 1.",a:"Like coloring a map: pick a country, flood it with one color so you never count it twice."},
+  {h:"BFS = shortest path (unweighted)",p:"Queue + visited set. Start at source, expand in rings: everything reached in k steps is distance k. First time you reach the target is the shortest path — because BFS explores in distance order.",a:"Ripples in a pond: the first ripple to touch the far shore took the shortest route."},
+  {h:"The visited rule",p:"Mark visited when you ENQUEUE, not when you dequeue — otherwise the same node gets queued many times. Directions list: [(1,0),(-1,0),(0,1),(0,-1)]. Check bounds before stepping.",a:"Cue: islands / regions → DFS flood. Shortest steps / minimum moves → BFS."}],
+ qs:[
+  Q("Spot it","'Number of islands in a grid.' Pattern?",["Binary Search","DFS/BFS flood fill + visited","Heap","Two Pointers"],1,"Find land, flood the whole island, count it, never revisit."),
+  Q("Spot it","'Shortest path in a maze, 4-direction moves.' Pattern?",["DFS","BFS","Backtracking","Greedy"],1,"Unweighted shortest path = BFS, exploring in distance rings."),
+  Q("Trap vs correct","Mark visited when?",["When dequeuing","When enqueuing","Never, sets are slow","At the very end"],1,"Mark on enqueue or duplicates flood the queue."),
+  Q("Trace","Grid 2x2 all land. Number of islands?",["4","1","2","0"],1,"All four cells connect — one island.",{arr:["1","1","1","1"],note:"2×2 grid, all land"}),
+  Q("Fill the line","4-direction neighbors list:",["[(1,0),(-1,0),(0,1),(0,-1)]","[(1,1),(-1,-1)]","[(0,0)]","range(4)"],0,"Down, up, right, left — the grid directions.",{code:"for dr, dc in ___:\n    nr, nc = r + dr, c + dc"}),
+  Q("Predict","BFS from start: nodes at distance 1 enqueued first, then distance 2. Target found at distance 3 means…",["A shorter path might exist","3 is the shortest possible","DFS would find 2","Keep searching for 1"],1,"BFS reaches nodes in distance order — first hit is shortest."),
+  Q("Spot it","'Course schedule: can you finish all, given prerequisites?' Pattern?",["Topological sort / cycle detection","Sliding Window","Heap","DP 1D"],0,"Prerequisite graph: possible iff no cycle. Kahn's algorithm or DFS colors."),
+  Q("Trace","DFS flood from (0,0) on row [1,1,0,1]: cells visited in first island?",["(0,0) and (0,1)","All three 1s","Only (0,0)","(0,3) too"],0,"The 0 blocks the flood; (0,3) is a separate island.",{arr:[1,1,0,1],win:[0,1]}),
+  Q("Big-O","BFS/DFS over a grid of R×C cells is…",["O(R×C)","O(R²×C²)","O(log R)","O(R+C)"],0,"Each cell visited once, constant neighbor checks."),
+  Q("Order the lines","BFS loop order?",["pop left → for each neighbor: if valid & unvisited, mark + enqueue","enqueue all → sort → pop","pop → mark visited only at end","DFS first, then BFS"],0,"Dequeue, expand neighbors, mark-and-enqueue the new ones."),
+  Q("Spot it","Clone a graph (deep copy nodes + edges). Tool?",["Hash map old→new node + DFS/BFS","Sorting","Stack only","Binary search"],0,"Map each original to its clone so shared neighbors stay shared."),
+  Q("Predict","Cell (0,0), neighbor up = (-1, 0). What must you check?",["Nothing, Python handles it","Bounds: 0 <= nr < rows and 0 <= nc < cols","Only columns","Value type"],1,"Negative indexes wrap in Python — bounds check or silent bugs.")
+ ]},
+{name:"Heap / Top-K",icon:"△",color:"#f4a261",tag:"Keep the best K without sorting everything. heapq is a min-heap.",
+ lessons:[
+  {h:"The always-smallest-on-top pile",p:"A heap keeps the smallest item on top (Python heapq = min-heap). Push/pop are O(log n). Need the largest on top? Push negatives: push(-x), pop and negate.",a:"A tournament bracket that always surfaces the current champion (smallest) instantly."},
+  {h:"Top-K with a size-K heap",p:"Kth largest / top K frequent: keep a min-heap of size K. Push each item; if size > K, pop the smallest. At the end the heap holds the K largest, and its top is the Kth largest. O(n log K) beats sorting O(n log n) when K is small.",a:"A bouncer with a list of K spots: a newcomer only stays if they beat the weakest person inside."},
+  {h:"heapq essentials",p:"import heapq\nheapq.heappush(h, x)\nsmallest = heapq.heappop(h)\nh[0]  # peek smallest\nheapq.nlargest(k, nums)\n\nTuples compare first element first — push (priority, item). Cue: top K / kth / merge K sorted / median stream → Heap.",a:"Say it: 'A size-K min-heap gives O(n log K) instead of a full sort.'"}],
+ qs:[
+  Q("Trace","heapq: push 5, push 1, push 3. heap[0] is?",["5","1","3","Error"],1,"Min-heap: smallest (1) always on top.",{code:"import heapq\nh = []\nfor x in [5, 1, 3]: heapq.heappush(h, x)\nprint(h[0])"}),
+  Q("Spot it","'Kth largest element, n huge, K small.' Best approach?",["Sort everything","Min-heap of size K","Hash map","Binary search"],1,"Size-K min-heap: O(n log K), tiny memory."),
+  Q("Predict","Size-2 min-heap holds [4, 7] (top=4). New item 5: push then pop smallest → heap holds?",["[4, 7]","[5, 7]","[4, 5]","[7]"],1,"Push 5 → [4,5,7], pop 4 → top two remain: [5, 7]. The K largest so far."),
+  Q("Trap vs correct","Python heapq is a…",["Max-heap","Min-heap — negate values for max behavior","Sorted list","Queue"],1,"Min-heap only. Push -x to fake a max-heap."),
+  Q("Fill the line","Push onto heap h:",["heapq.heappush(h, x)","h.push(x)","heapq.push(h, x)","h.append(x)  # same thing"],0,"heappush maintains heap order; plain append doesn't.",{code:"import heapq\n___"}),
+  Q("Trace","K=2 largest of [3,1,5,2]: final heap top (2nd largest) = ?",["5","3","2","1"],1,"Top 2 are 5 and 3; heap top is the smaller of them: 3.",{arr:[3,1,5,2]}),
+  Q("Spot it","'Top K frequent words.' Combo pattern?",["Counter + heap of size K","Sliding window","Two pointers","Backtracking"],0,"Count with Counter, then heap-select the top K."),
+  Q("Big-O","Push/pop on a heap of size K is…",["O(1)","O(log K)","O(K)","O(K log K)"],1,"Bubble up/down one tree path: log K."),
+  Q("Predict","Merge K sorted lists: heap holds each list's current head. Pop smallest, then…",["Done with that list","Push that list's next element","Re-sort everything","Push the same again"],1,"Advance the list you took from; heap always shows the global next-smallest."),
+  Q("Trace","Push negatives for max-heap: push -5, -1, -3. Pop gives?",["-1 → max was 1","-5 → max was 5","-3 → max was 3","Error"],1,"Smallest negative = -5, negated = 5, the maximum."),
+  Q("Order the lines","Top-K loop order?",["push x → if len>K: pop smallest","pop → push → sort","sort → push all → pop K","push all → return h[0]"],0,"Keep heap at size K by evicting the smallest each overflow."),
+  Q("Spot it","'Median of a stream of numbers.' Classic structure?",["Two heaps (max-heap low half, min-heap high half)","One sorted list rebuilt each time","Hash map","Stack"],0,"Two heaps keep halves balanced; median sits on the tops.")
+ ]},
+{name:"Backtracking",icon:"↩",color:"#e76f9a",tag:"Choose, explore, un-choose. Try everything, prune early.",
+ lessons:[
+  {h:"The maze method",p:"Backtracking explores choices depth-first: make a choice, recurse, then UNDO the choice and try the next. Subsets, permutations, combinations, N-Queens, word search — all this shape.",a:"Exploring a maze with chalk: go down a path, hit a dead end, backtrack to the last fork, try the other way. Erase your marks as you retreat."},
+  {h:"Choose → explore → un-choose",p:"def bt(path, start):\n    if done(path): results.append(path[:]); return\n    for choice in choices:\n        path.append(choice)   # choose\n        bt(path, ...)         # explore\n        path.pop()            # un-choose\n\npath[:] copies — appending path itself stores a reference that keeps mutating. Classic trap.",a:"Cue: 'all subsets / permutations / combinations / arrangements' → backtracking."},
+  {h:"Prune to survive",p:"Brute force over subsets is 2^n, permutations n!. Pruning cuts branches that can't succeed (sum already too big, queen under attack). Good pruning is the difference between timeout and pass.",a:"Say it: 'I'll backtrack with pruning; worst case is exponential but constraints are small.'"}],
+ qs:[
+  Q("Trace","Subsets of [1, 2]: how many total?",["2","3","4","6"],2,"Each element in or out: 2² = 4 → [], [1], [2], [1,2]."),
+  Q("Fill the line","After exploring a choice, you must…",["path.pop()  # un-choose","path.clear()","return","path.append(choice) again"],0,"Undo the choice so the next branch starts clean.",{code:"path.append(choice)\nbt(path)\n___"}),
+  Q("Trap vs correct","results.append(path) vs results.append(path[:])?",["Same thing","path[:] copies; path alone mutates later and corrupts results","path is faster and correct","Both wrong"],1,"Storing the reference means every result ends up identical. Copy it."),
+  Q("Spot it","'Generate all permutations of [1,2,3].' Pattern?",["DP","Backtracking","Greedy","Heap"],1,"All arrangements = backtracking with a used[] set."),
+  Q("Trace","Permutations of 3 items: count?",["3","6","9","8"],1,"3! = 3×2×1 = 6."),
+  Q("Predict","Subsets backtracking at path=[1], start index 1, choices [2,3]. Next branch tries…",["Append 2 → explore [1,2]","Append 1 again","Stop","Clear path"],0,"Choose 2, recurse, then un-choose and try 3."),
+  Q("Spot it","N-Queens: place queens, none attacking. Key speed trick?",["Sorting","Pruning: abandon attacked placements immediately","Hash map","BFS"],1,"Prune dead branches early or it explodes."),
+  Q("Big-O","All subsets of n items is inherently…",["O(n)","O(2^n)","O(n log n)","O(log n)"],1,"There are 2^n answers — output size alone forces it."),
+  Q("Order the lines","Backtracking step order?",["choose → explore → un-choose","explore → choose → un-choose","un-choose → choose → explore","choose → un-choose → explore"],0,"Make the choice, recurse with it, then undo it."),
+  Q("Trace","Combinations: choose 2 from [1,2,3] (order irrelevant). Count?",["6","3","9","2"],1,"[1,2], [1,3], [2,3] — start index prevents [2,1] duplicates."),
+  Q("Spot it","Word search in a grid (find word path). Pattern?",["Backtracking + visited marking","Sliding window","Binary search","Intervals"],0,"DFS trying letters, mark visited, unmark on backtrack."),
+  Q("Predict","Combination sum, target 7, path sum already 9. Do what?",["Keep adding","Prune: return, this branch can't shrink","Restart","Record it"],1,"Positive numbers only grow the sum — prune the branch.")
+ ]},
+{name:"DP 1D",icon:"▦",color:"#64dfdf",tag:"Remember answers to smaller problems. State, transition, base case.",
+ lessons:[
+  {h:"Don't recompute: remember",p:"Dynamic programming = recursion + memory. Fibonacci naive recomputes f(n-2) exponentially many times. Store each answer once (memoization) and it becomes O(n). Overlapping subproblems + optimal substructure = DP.",a:"A lazy genius's notebook: solve each small problem once, write it down, never redo it."},
+  {h:"The 3 questions of every DP",p:"1) State: what does dp[i] mean, in words? 2) Transition: how is dp[i] built from smaller states? 3) Base case: smallest answers you know directly. Climbing stairs: dp[i] = ways to reach step i = dp[i-1] + dp[i-2]. It's Fibonacci in a costume.",a:"If you can't say what dp[i] means in one sentence, you're not ready to code it."},
+  {h:"House Robber + Coin Change",p:"House Robber: dp[i] = max(dp[i-1] skip, dp[i-2] + nums[i] rob). Coin Change: dp[a] = 1 + min(dp[a - coin]) over coins. Fill the table smallest-first so every needed answer already exists.",a:"Cue: 'ways to…', 'min/max cost to reach…', choices at each step → DP."}],
+ qs:[
+  Q("Trace","Climbing stairs, 1 or 2 steps at a time. Ways to reach step 4?",["4","5","8","3"],1,"dp: 1,2,3,5 — ways(4)=ways(3)+ways(2)=3+2=5."),
+  Q("Fill the line","Climbing stairs transition:",["dp[i] = dp[i-1] + dp[i-2]","dp[i] = dp[i-1] * 2","dp[i] = dp[i-2]","dp[i] = i"],0,"Arrive from one step below or two steps below.",{code:"dp[0], dp[1] = 1, 1\nfor i in range(2, n + 1):\n    ___"}),
+  Q("Spot it","'Minimum coins to make amount X.' Pattern?",["Greedy always works","DP over amounts","Two pointers","Stack"],1,"Greedy fails (coins 1,3,4 amount 6); DP tries all last-coin choices."),
+  Q("Trace","Coins [1,2,5], amount 11. Min coins?",["3 (5+5+1)","4","2","11"],0,"5 + 5 + 1 = 3 coins."),
+  Q("Predict","House Robber [2,7,9,3,1]: rob house 2 (value 9) means you cannot rob…",["Houses 1 and 3 (neighbors)","House 4","House 0","Nothing, rob all"],0,"Adjacent houses can't both be robbed: 2+9+1=12 is optimal here.",{arr:[2,7,9,3,1],hl:[2]}),
+  Q("Trap vs correct","Naive recursive Fibonacci f(40) is slow because…",["Python is slow","It recomputes the same subproblems exponentially","Recursion depth","Integer size"],1,"f(38) computed twice, f(37) three times… memoization fixes it."),
+  Q("Spot it","First step designing a DP solution?",["Write loops","Define dp[i] in one sentence (the state)","Pick base case randomly","Sort the input"],1,"State definition first; transition and base case follow."),
+  Q("Trace","dp for house robber [1,2,3,1]: best total?",["4 (1+3)","3","6","7"],0,"Rob houses 0 and 2: 1 + 3 = 4.",{arr:[1,2,3,1],win:[0,2]}),
+  Q("Big-O","Memoized Fibonacci is…",["O(2^n)","O(n)","O(log n)","O(n²)"],1,"Each f(i) computed once, n of them."),
+  Q("Order the lines","Bottom-up DP order?",["base cases → fill i increasing → answer dp[n]","fill decreasing → base cases","answer first → fill","random order"],0,"Small answers first so bigger ones can build on them."),
+  Q("Predict","Coin change dp[6] with coins [1,3,4]: best last coin?",["1 → dp[5]+1 = 3","3 → dp[3]+1 = 2","4 → dp[2]+1 = 3","All equal"],1,"3+3 = 2 coins beats greedy 4+1+1 = 3. That's why DP exists."),
+  Q("Spot it","'Longest increasing subsequence.' Pattern?",["Sliding window","DP (dp[i] = LIS ending at i)","Hash map","Greedy"],1,"Non-contiguous + longest → DP over endings.")
+ ]},
+{name:"Intervals & Greedy",icon:"↔",color:"#a7c957",tag:"Sort by start, merge overlaps. Greedy: take the best now, prove it.",
+ lessons:[
+  {h:"Sort first, then sweep",p:"Interval problems (merge, insert, meeting rooms) almost always start with sorting by start time. Then sweep left to right keeping the current merged interval: if next.start <= current.end, they overlap — extend end to max of both.",a:"Calendar blocks: sort your meetings by start, then glue together any that touch."},
+  {h:"Merge template",p:"intervals.sort(key=lambda x: x[0])\nmerged = [intervals[0]]\nfor s, e in intervals[1:]:\n    if s <= merged[-1][1]:\n        merged[-1][1] = max(merged[-1][1], e)\n    else:\n        merged.append([s, e])",a:"Cue: overlapping ranges / schedules / bookings → sort + sweep."},
+  {h:"Greedy done right",p:"Activity selection (max non-overlapping meetings): sort by END time, take each meeting that starts after the last taken ends. Earliest finish leaves maximum room — that's the proof. Meeting rooms count: heap of end times.",a:"Greedy warning: it must be provably safe. Coin change greedy fails; activity selection greedy is optimal. Know which you're in."}],
+ qs:[
+  Q("Predict","Merge [1,3] and [2,6]: overlap? Result?",["No overlap","Overlap → [1,6]","Overlap → [2,3]","Result [1,3]"],1,"2 <= 3 so they overlap; merged end = max(3,6) = 6.",{arr:["1–3","2–6"],hl:[0,1]}),
+  Q("Fill the line","Overlap test during merge sweep:",["if s <= merged[-1][1]:","if s > merged[-1][1]:","if e <= s:","if s == e:"],0,"Next start at or before current end = overlap.",{code:"for s, e in intervals[1:]:\n    ___\n        merged[-1][1] = max(merged[-1][1], e)"}),
+  Q("Spot it","First move in almost every interval problem?",["Hash map","Sort by start time","Binary search","Reverse"],1,"Sorting makes overlaps neighbors — then one sweep."),
+  Q("Trace","Merge [[1,4],[4,5]] (touching at 4)?",["[[1,5]] — touching counts as overlap here","[[1,4],[4,5]] always","[[4,4]]","Error"],0,"With s <= end test, 4 <= 4 merges to [1,5]. Confirm touching rules when clarifying!"),
+  Q("Spot it","'Minimum meeting rooms needed.' Pattern?",["Sort starts + heap of end times","Sliding window","Backtracking","DP"],0,"Heap top = earliest-ending room; reuse it if free."),
+  Q("Predict","Rooms: meetings [0,30],[5,10],[15,20]. Rooms needed?",["1","2","3","0"],1,"[5,10] and [15,20] can share; both overlap [0,30]. Total 2."),
+  Q("Trap vs correct","Max non-overlapping activities: sort by…",["Start time","End time — earliest finish first","Duration longest first","Random"],1,"Earliest end leaves the most room for the rest. Sort by end."),
+  Q("Trace","Activities [1,2],[2,3],[3,4] (touching ok): max count?",["2","3","1","4"],1,"All three fit back-to-back."),
+  Q("Big-O","Merge intervals overall is…",["O(n²)","O(n log n) — the sort dominates","O(n)","O(log n)"],1,"Sort O(n log n), sweep O(n)."),
+  Q("Order the lines","Merge intervals order?",["sort by start → sweep → extend or append","sweep → sort → append","append all → sort","sort by end → delete"],0,"Sort first so overlaps are adjacent, then one sweep."),
+  Q("Spot it","Insert [2,5] into sorted non-overlapping intervals. Approach?",["Re-sort everything","Sweep: copy before, merge overlapping, copy after","Hash map","Binary search only"],1,"Three phases in one pass over the sorted list."),
+  Q("Predict","Current merged [1,10], next [2,3] (fully inside). New end?",["3","10 — max(10,3)","13","2"],1,"End only grows: max(current end, next end) = 10.")
+ ]}
+);
+/* Generated questions from real algorithm logic */
+function genQuestions(wi){
+ var out=[],i,a,b,c,arr,t,seen,need;
+ if(wi===1){for(i=0;i<3;i++){a=2+Math.floor(Math.random()*8);b=2+Math.floor(Math.random()*8);if(b===a)b++;t=a+b;arr=[a,11,15,b];out.push(Q("Predict","Two Sum target "+t+". seen = {"+a+": 0} and you reach x = "+b+" (last). need = ?",[String(a)+" → found, return [0, 3]",String(b)+" → self-pair",String(t)+" → not found","0 → found"],0,"need = "+t+" − "+b+" = "+a+", which is in seen at index 0.",{arr:arr,hl:[3],note:"target = "+t}));}}
+ if(wi===2){for(i=0;i<3;i++){arr=[1,3,6,8,11,14];var l=pick([0,1]),r=pick([4,5]);t=pick([9,12,15,17]);var s=arr[l]+arr[r];var mv=s<t?"L right → (sum too small)":(s>t?"← R left (sum too big)":"Found it — sum equals target");var opts=shuffle(["L right → (sum too small)","← R left (sum too big)","Found it — sum equals target","Move both inward"]);out.push(Q("Predict","Sorted pair-sum, target "+t+". L="+arr[l]+", R="+arr[r]+", sum="+s+". Move?",opts,opts.indexOf(mv),"Sum "+s+(s<t?" < ":s>t?" > ":" = ")+t+", so: "+mv+".",{arr:arr,ptr:(function(){var p={};p[l]="L";p[r]="R";return p;})(),note:"target = "+t}));}}
+ if(wi===4){for(i=0;i<3;i++){var lo=pick([0,2,4]),hi=lo+pick([5,7,9]);var mid=Math.floor((lo+hi)/2);var opts2=shuffle([String(mid),String(mid+1),String(lo),String(hi)]);out.push(Q("Trace","Binary search: lo="+lo+", hi="+hi+". mid = ?",opts2,opts2.indexOf(String(mid)),"mid = ("+lo+" + "+hi+") // 2 = "+mid+".")) ;}}
+ if(wi===3){var words=[["abca",3],["xyzz",2],["abcad",4],["pwwk",2]];words.forEach(function(w){var opts3=shuffle([String(w[1]),String(w[1]+2),String(w[1]-1),String(w[1]+1)]);out.push(Q("Trace","Longest substring without repeats in '"+w[0]+"'?",opts3,opts3.indexOf(String(w[1])),"Slide and shrink from the left on repeats: answer "+w[1]+".",{arr:w[0].split("")}));});}
+ if(wi===5){for(i=0;i<2;i++){a=pick([2,4,6]);b=a+pick([1,3]);c=b+pick([2,5]);out.push(Q("Predict","Monotonic decreasing stack ["+c+", "+b+"], new value "+(b+1)+" arrives (between them). Pops?",["Pop "+b+" only; stack ["+c+", "+(b+1)+"]","Pop both","Pop none","Pop "+c+" only"],0,(b+1)+" beats "+b+" (its next greater) but not "+c+"."));}}
+ if(wi===8){for(i=0;i<2;i++){arr=shuffle([3,7,2,9,5]);var sorted=arr.slice().sort(function(x,y){return x-y;});var opts4=shuffle([String(sorted[0]),String(sorted[1]),String(sorted[4]),String(sorted[2])]);out.push(Q("Trace","Push all of ["+arr.join(", ")+"] into a min-heap. heap[0] = ?",opts4,opts4.indexOf(String(sorted[0])),"Min-heap top is always the smallest: "+sorted[0]+".",{arr:arr}));}}
+ if(wi===11){for(i=0;i<2;i++){var n=pick([5,6,7]);var dp=[1,1];for(var k=2;k<=n;k++)dp[k]=dp[k-1]+dp[k-2];var opts5=shuffle([String(dp[n]),String(dp[n-1]),String(dp[n]+3),String(dp[n]+1)]);out.push(Q("Trace","Climbing stairs (1 or 2 steps): ways to reach step "+n+"?",opts5,opts5.indexOf(String(dp[n])),"dp[i]=dp[i-1]+dp[i-2] gives "+dp.slice(0,n+1).join(", ")+".")) ;}}
+ out.forEach(function(q,idx){q.id="g"+wi+"-"+idx+"-"+q.q;});
+ return out;
+}
+WORLDS.forEach(function(w,wi){w.qs.forEach(function(q,qi){q.id="w"+wi+"q"+qi;});});
+var LEVEL_NAMES=["Warm-up","First reps","Getting it","Level up","Nearly there","BOSS"];
+function levelId(wi,li){return wi+"-"+li;}
+function starsOf(wi,li){return S.stars[levelId(wi,li)]||0;}
+function isUnlocked(wi,li){return true;} /* all patterns open — play any world/level/Boss in any order */
+function worldStars(wi){var s=0;for(var li=0;li<6;li++)s+=starsOf(wi,li);return s;}
+function totalStars(){var s=0;for(var wi=0;wi<WORLDS.length;wi++)s+=worldStars(wi);return s;}
+function nextLevel(){for(var wi=0;wi<WORLDS.length;wi++)for(var li=0;li<6;li++)if(starsOf(wi,li)===0)return{wi:wi,li:li};return null;} /* recommended next only — never blocks */
+function titleFor(xp){var t=[[0,"Curious Beginner"],[100,"Pattern Spotter"],[300,"Pointer Wrangler"],[600,"Window Slider"],[1000,"Heap Keeper"],[1600,"Recursion Ranger"],[2400,"DP Whisperer"],[3500,"Interview Ready"]];var cur=t[0][1];t.forEach(function(x){if(xp>=x[0])cur=x[1];});return cur;}
+var app=document.getElementById("app");
+var view={name:"home"};
+var session=null,timerInt=null;
+function topBar(){return '<div class="topbar"><span class="pill"><span class="lab">XP</span>'+S.xp+'</span><span class="pill"><span class="lab">Stars</span>★ '+totalStars()+'/'+(WORLDS.length*18)+'</span><span class="pill"><span class="lab">Streak</span>'+streak()+' day'+(streak()===1?"":"s")+'</span><span class="spacer"></span><span class="pill">'+esc(titleFor(S.xp))+'</span></div>';}
+function render(){if(timerInt&&view.name!=="daily"){clearInterval(timerInt);timerInt=null;}
+ if(view.name==="home")renderHome();
+ else if(view.name==="lesson")renderLesson();
+ else if(view.name==="quiz")renderQuiz();
+ else if(view.name==="result")renderResult();
+ else if(view.name==="trophies")renderTrophies();
+ else if(view.name==="daily")renderDaily();
+ window.scrollTo(0,0);}
+function renderHome(){
+ var nx=nextLevel();var doneCount=0;WORLDS.forEach(function(w,wi){for(var li=0;li<6;li++)if(starsOf(wi,li)>0)doneCount++;});
+ var h=topBar();
+ h+='<h1>Bored? <span class="hl">Play 2 minutes,</span> learn a pattern.</h1><p class="sub">Tap-only mini-levels that teach coding interview patterns from scratch, in Python. No typing, no hard fails — wrong answers just come back later until they stick.</p>';
+ if(nx){h+='<button class="playbtn" id="playBtn"><div class="big">▶ PLAY</div><div class="small">Recommended next: World '+nx.wi+' · '+esc(WORLDS[nx.wi].name)+' — '+(nx.li===5?"Boss level":LEVEL_NAMES[nx.li])+' · about 2 minutes</div></button>';}
+ else{h+='<button class="playbtn" id="playBtn"><div class="big">▶ PLAY AGAIN</div><div class="small">Every world cleared. Replay any boss below to sharpen up.</div></button>';}
+ h+='<div class="row2"><button class="tile" id="dailyBtn"><div class="t">60-second round</div><div class="d">Rapid-fire mix from every pattern world. Best score: '+S.dailyBest+'</div></button>';
+ h+='<button class="tile" id="trophyBtn"><div class="t">Trophy shelf</div><div class="d">'+Object.keys(S.bosses).length+' of '+WORLDS.length+' bosses beaten · '+doneCount+' levels cleared</div></button></div>';
+ h+='<div class="sec">World map — pick any pattern, every world is open</div>';
+ WORLDS.forEach(function(w,wi){
+  var open=(view.openWorld===wi)||(nx&&nx.wi===wi&&view.openWorld===undefined);
+  var isRec=nx&&nx.wi===wi;
+  h+='<div class="world'+(open?" open":"")+'" id="world'+wi+'">';
+  h+='<button class="whead" data-world="'+wi+'"><span class="wbadge" style="background:'+w.color+'">'+w.icon+'</span><span><span class="wtitle">World '+wi+': '+esc(w.name)+(isRec?'<span class="rec">RECOMMENDED NEXT</span>':"")+'</span><span class="wtag" style="display:block">'+esc(w.tag)+'</span></span><span class="wstars">★ '+worldStars(wi)+'/18<small>'+(open?"tap to close":"tap to open")+'</small></span></button>';
+  h+='<div class="levels"><div class="pathwrap"><div class="path">';
+  for(var li=0;li<6;li++){var st=starsOf(wi,li);var isNext=nx&&nx.wi===wi&&nx.li===li;
+   h+='<button class="lvl'+(li===5?" boss":"")+(st>0?" done":"")+(isNext?" next":"")+'" data-level="'+wi+'-'+li+'" title="'+esc(w.name)+' '+(li===5?"Boss":LEVEL_NAMES[li])+' — tap to play">'+(li===5?"BOSS":(li+1))+'<small>'+(st>0?("★★★".slice(0,st)):(isNext?"▶":""))+'</small></button>';}
+  h+='</div><div class="lvlname">Tap any level — or jump straight to the Boss. Levels 1–5 teach and drill with a micro-lesson first; the Boss mixes everything.</div></div></div></div>';
+ });
+ h+='<div class="foot"><p>Progress saves on this device automatically — close it and pick up where you left off. Works fully offline.</p><button class="resetbtn" id="resetBtn">Reset all progress</button></div>';
+ app.innerHTML=h;
+ document.getElementById("playBtn").onclick=function(){var n=nextLevel()||{wi:WORLDS.length-1,li:5};startLevel(n.wi,n.li);};
+ document.getElementById("dailyBtn").onclick=startDaily;
+ document.getElementById("trophyBtn").onclick=function(){view={name:"trophies"};render();};
+ document.getElementById("resetBtn").onclick=function(ev){var b=ev.currentTarget;if(b.dataset.arm){S={xp:0,stars:{},miss:{},seenLesson:{},days:[],answered:0,correct:0,bestCombo:0,dailyBest:0,bosses:{},allUnlocked:true};saveState();view={name:"home"};render();}else{b.dataset.arm="1";b.textContent="Tap again to erase XP, stars and streak";}};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-world]"),function(el){el.onclick=function(){var wi=+el.dataset.world;view.openWorld=(view.openWorld===wi)?-1:wi;renderHome();};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-level]"),function(el){el.onclick=function(){var p=el.dataset.level.split("-");startLevel(+p[0],+p[1]);};});
+}
+function startLevel(wi,li){
+ var w=WORLDS[wi];var pool=w.qs.concat(genQuestions(wi));
+ var missed=pool.filter(function(q){return S.miss[q.id]&&S.miss[q.id].need>0;});
+ var rest=shuffle(pool.filter(function(q){return missed.indexOf(q)<0;}));
+ var count=li===5?8:6;
+ /* rotate through the bank by level so each level feels new; misses jump the queue */
+ var rotated=rest.slice(li*2).concat(rest.slice(0,li*2));
+ var qs=missed.concat(rotated).slice(0,count);
+ if(qs.length<count)qs=qs.concat(shuffle(pool)).slice(0,count);
+ session={wi:wi,li:li,qs:qs,idx:0,correct:0,combo:0,bestCombo:0,xpGained:0,answered:false,daily:false};
+ /* micro-lesson first: cards rotate by level, boss gets a refresher card */
+ var cards=[];var L=w.lessons;
+ if(li===5){cards=[L[L.length-1]];}
+ else{cards=[L[Math.min(li,L.length-1)]];if(li===0&&L.length>1)cards.push(L[1]);}
+ session.cards=cards;session.cardIdx=0;
+ view={name:"lesson"};render();
+}
+function renderLesson(){
+ var w=WORLDS[session.wi];var card=session.cards[session.cardIdx];var last=session.cardIdx===session.cards.length-1;
+ var h='<button class="backbtn" id="backBtn">← Map</button>'+topBar();
+ h+='<div class="qmeta"><span class="qtype" style="background:'+w.color+';color:#10182c">World '+session.wi+': '+esc(w.name)+'</span><span>'+(session.li===5?"Boss briefing":"Micro-lesson")+' · '+(session.cardIdx+1)+' of '+session.cards.length+'</span></div>';
+ h+='<div class="card lessoncard" style="margin-top:14px"><h2>'+esc(card.h)+'</h2>';
+ card.p.split("\n\n").forEach(function(para){if(para.indexOf("\n")>=0&&para.indexOf("=")>=0||para.indexOf("def ")===0||para.indexOf("for ")===0||para.indexOf("import ")===0||para.indexOf("seen =")===0||para.indexOf("lo, hi")===0||para.indexOf("intervals.")===0){h+='<pre class="code">'+esc(para)+'</pre>';}else{h+='<p>'+esc(para)+'</p>';}});
+ h+='<div class="analogy"><b>Picture it:</b> '+esc(card.a)+'</div></div>';
+ h+='<div class="dots">'+session.cards.map(function(_,i){return '<i class="'+(i===session.cardIdx?"on":"")+'"></i>';}).join("")+'</div>';
+ h+='<button class="btn" id="nextCard">'+(last?(session.li===5?"Face the Boss":"Start level — "+session.qs.length+" questions"):"Got it, next")+'</button>';
+ if(session.cardIdx===0&&session.cards.length>0)h+='<p class="center kbdnote" style="margin-top:12px"><button class="backbtn" id="skipLesson">I know this — skip to questions</button></p>';
+ app.innerHTML=h;
+ document.getElementById("backBtn").onclick=function(){view={name:"home"};render();};
+ document.getElementById("nextCard").onclick=function(){if(last){view={name:"quiz"};render();}else{session.cardIdx++;renderLesson();window.scrollTo(0,0);}};
+ var sk=document.getElementById("skipLesson");if(sk)sk.onclick=function(){view={name:"quiz"};render();};
+}
+function vizHtml(q){
+ var h="";
+ if(q.code)h+='<pre class="code">'+esc(q.code)+'</pre>';
+ if(q.arr){h+='<div class="viz">';q.arr.forEach(function(v,i){
+   var cls="cell";if(q.hl&&q.hl.indexOf(i)>=0)cls+=" hl";if(q.win&&q.win.indexOf(i)>=0)cls+=" win";
+   var ptr=q.ptr&&q.ptr[i]?q.ptr[i]:"";
+   h+='<div class="'+cls+'"><div class="box">'+esc(v)+'</div><div class="ptr">'+esc(ptr)+'</div><div class="idx">'+i+'</div></div>';});
+  h+='</div>';}
+ if(q.note)h+='<div class="viznote">'+esc(q.note)+'</div>';
+ return h;
+}
+function prepareOpts(q){var idx=q.opts.map(function(_,i){return i;});var order=shuffle(idx);return{opts:order.map(function(i){return q.opts[i];}),answer:order.indexOf(q.a)};}
+function renderQuiz(){
+ var q=session.qs[session.idx];if(!session.prep)session.prep=prepareOpts(q);
+ var w=WORLDS[session.wi];
+ var h='<button class="backbtn" id="quitBtn">← Map (progress in this level is not saved)</button>';
+ h+='<div class="qmeta"><span class="qtype" style="background:'+w.color+';color:#10182c">'+esc(w.name)+(session.li===5?" BOSS":" · Level "+(session.li+1))+'</span><span>Question '+(session.idx+1)+' of '+session.qs.length+'</span>'+(session.combo>=2?'<span class="combo">Combo ×'+session.combo+' — bonus XP!</span>':"")+'</div>';
+ h+='<div class="progress"><i style="width:'+Math.round(session.idx/session.qs.length*100)+'%"></i></div>';
+ h+='<div class="qmeta"><span class="qtype">'+esc(q.t)+'</span>'+(S.miss[q.id]&&S.miss[q.id].need>0?'<span>Review question — nail it twice to clear it</span>':"")+'</div>';
+ h+='<div class="qtext">'+esc(q.q)+'</div>'+vizHtml(q);
+ h+='<div class="opts'+(session.prep.opts.every(function(o){return o.length<28;})?" two":"")+'" id="opts">';
+ session.prep.opts.forEach(function(o,i){h+='<button class="opt" data-opt="'+i+'">'+esc(o).replace(/\n/g,"<br>")+'</button>';});
+ h+='</div><div class="feedback" id="fb"></div>';
+ app.innerHTML=h;
+ document.getElementById("quitBtn").onclick=function(){view={name:"home",openWorld:session.wi};render();};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(el){el.onclick=function(){answerQuiz(+el.dataset.opt);};});
+}
+function recordAnswer(q,right){
+ S.answered++;touchDay();
+ if(right){S.correct++;if(S.miss[q.id]){S.miss[q.id].need--;if(S.miss[q.id].need<=0)delete S.miss[q.id];}}
+ else{S.miss[q.id]={need:2};}
+ saveState();
+}
+function answerQuiz(choice){
+ if(session.answered)return;session.answered=true;
+ var q=session.qs[session.idx];var right=choice===session.prep.answer;
+ var gained=0;
+ if(right){session.correct++;session.combo++;session.bestCombo=Math.max(session.bestCombo,session.combo);
+  var mult=1+Math.min(2,Math.floor(session.combo/3))*0.5;gained=Math.round(10*mult);session.xpGained+=gained;S.xp+=gained;}
+ else{session.combo=0;}
+ if(session.bestCombo>S.bestCombo)S.bestCombo=session.bestCombo;
+ recordAnswer(q,right);saveState();
+ Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(el){var i=+el.dataset.opt;el.disabled=true;
+  if(i===session.prep.answer)el.classList.add("right");else if(i===choice)el.classList.add("wrong");});
+ var praise=pick(["Exactly right.","Nailed it.","That's the move.","Yes — pattern spotted.","Clean."]);
+ var fb=document.getElementById("fb");
+ fb.className="feedback show "+(right?"good":"bad");
+ fb.innerHTML='<div class="fh">'+(right?praise+" <span class='xp'>+"+gained+" XP</span>":"Not quite — here's the trick:")+'</div><div>'+esc(q.why)+'</div>'+(right?"":'<div style="margin-top:6px;color:var(--mut)">This one will resurface later until you get it right twice. No penalty, just reps.</div>')+'<button class="btn" id="contBtn" style="margin-top:14px">'+(session.idx+1<session.qs.length?"Next question":"See results")+'</button>';
+ document.getElementById("contBtn").onclick=function(){session.idx++;session.answered=false;session.prep=null;
+  if(session.idx>=session.qs.length)finishLevel();else{renderQuiz();window.scrollTo(0,0);}};
+ fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function finishLevel(){
+ var total=session.qs.length;var acc=session.correct/total;
+ var stars=acc>=0.9?3:(acc>=0.65?2:1);
+ var prev=starsOf(session.wi,session.li);
+ if(stars>prev)S.stars[levelId(session.wi,session.li)]=stars;
+ var bossBonus=0;
+ if(session.li===5&&!S.bosses[session.wi]){S.bosses[session.wi]=true;bossBonus=50;S.xp+=50;session.xpGained+=50;}
+ session.result={stars:stars,acc:acc,bossBonus:bossBonus,prev:prev};
+ saveState();view={name:"result"};render();
+}
+function renderResult(){
+ var r=session.result;var w=WORLDS[session.wi];var nx=nextLevel();
+ var msg=r.stars===3?"Flawless-ish. Interviewers fear you.":r.stars===2?"Solid. One more rep and it's automatic.":"Cleared! Stars improve on replay — the pattern is sinking in.";
+ var h=topBar()+'<div class="card center" style="margin-top:10px">';
+ h+='<div class="qmeta" style="justify-content:center"><span class="qtype" style="background:'+w.color+';color:#10182c">'+esc(w.name)+(session.li===5?" BOSS":" Level "+(session.li+1))+'</span></div>';
+ h+='<div class="starsbig">'+"★".repeat(r.stars)+'<span style="color:var(--line)">'+"★".repeat(3-r.stars)+'</span></div>';
+ h+='<h1 style="font-size:30px">'+(session.li===5?"Boss beaten!":"Level cleared!")+'</h1><p class="sub" style="margin:0 auto 14px">'+msg+'</p>';
+ h+='<p style="font-size:18px"><b>'+session.correct+' / '+session.qs.length+'</b> correct · <span style="color:var(--gold);font-weight:800">+'+session.xpGained+' XP</span>'+(r.bossBonus?' (includes +50 boss bonus)':"")+(session.bestCombo>=3?' · best combo ×'+session.bestCombo:"")+'</p>';
+ if(session.li===5)h+='<p style="color:var(--good);font-weight:800;font-size:17px">Boss beaten — pick any pattern world next, they are all open.</p>';
+ h+='</div>';
+ if(nx)h+='<button class="btn" id="nextBtn">Recommended next: '+esc(WORLDS[nx.wi].name)+' — '+(nx.li===5?"Boss":LEVEL_NAMES[nx.li])+'</button>';
+ h+='<div class="btnrow" style="margin-top:10px"><button class="btn ghost" id="mapBtn">World map</button><button class="btn ghost" id="replayBtn">Replay for 3 stars</button></div>';
+ app.innerHTML=h;
+ if(nx)document.getElementById("nextBtn").onclick=function(){startLevel(nx.wi,nx.li);};
+ document.getElementById("mapBtn").onclick=function(){view={name:"home",openWorld:session.wi};render();};
+ document.getElementById("replayBtn").onclick=function(){startLevel(session.wi,session.li);};
+}
+function startDaily(){
+ var pool=[];
+ WORLDS.forEach(function(w,wi){pool=pool.concat(w.qs).concat(genQuestions(wi));});
+ var missed=pool.filter(function(q){return S.miss[q.id]&&S.miss[q.id].need>0;});
+ var qs=shuffle(missed).concat(shuffle(pool.filter(function(q){return missed.indexOf(q)<0;})));
+ session={daily:true,qs:qs,idx:0,correct:0,combo:0,bestCombo:0,xpGained:0,answered:false,timeLeft:60,prep:null,done:false};
+ view={name:"daily"};render();
+ timerInt=setInterval(function(){if(!session||!session.daily||session.done){clearInterval(timerInt);timerInt=null;return;}
+  session.timeLeft-=0.2;var bar=document.getElementById("timerFill");var lab=document.getElementById("timerLab");
+  if(bar)bar.style.width=Math.max(0,session.timeLeft/60*100)+"%";
+  if(lab)lab.textContent=Math.ceil(Math.max(0,session.timeLeft))+"s";
+  if(session.timeLeft<=0)finishDaily();},200);
+}
+function renderDaily(){
+ if(session.done)return;
+ var q=session.qs[session.idx%session.qs.length];if(!session.prep)session.prep=prepareOpts(q);
+ var h='<button class="backbtn" id="quitDaily">← Map</button>';
+ h+='<div class="qmeta"><span class="qtype">60-second round</span><span id="timerLab">'+Math.ceil(session.timeLeft)+'s</span><span>Score: '+session.correct+'</span>'+(session.combo>=2?'<span class="combo">Combo ×'+session.combo+'</span>':"")+'</div>';
+ h+='<div class="timerbar" style="margin:10px 0 16px"><i id="timerFill" style="width:'+(session.timeLeft/60*100)+'%"></i></div>';
+ h+='<div class="qmeta"><span class="qtype">'+esc(q.t)+'</span></div><div class="qtext">'+esc(q.q)+'</div>'+vizHtml(q);
+ h+='<div class="opts'+(session.prep.opts.every(function(o){return o.length<28;})?" two":"")+'">';
+ session.prep.opts.forEach(function(o,i){h+='<button class="opt" data-dopt="'+i+'">'+esc(o).replace(/\n/g,"<br>")+'</button>';});
+ h+='</div><div class="feedback" id="fb"></div>';
+ app.innerHTML=h;
+ document.getElementById("quitDaily").onclick=function(){session.done=true;view={name:"home"};render();};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-dopt]"),function(el){el.onclick=function(){answerDaily(+el.dataset.dopt);};});
+}
+function answerDaily(choice){
+ if(session.answered||session.done)return;session.answered=true;
+ var q=session.qs[session.idx%session.qs.length];var right=choice===session.prep.answer;
+ if(right){session.correct++;session.combo++;session.bestCombo=Math.max(session.bestCombo,session.combo);S.xp+=5;session.xpGained+=5;}
+ else session.combo=0;
+ recordAnswer(q,right);
+ Array.prototype.forEach.call(document.querySelectorAll("[data-dopt]"),function(el){var i=+el.dataset.dopt;el.disabled=true;
+  if(i===session.prep.answer)el.classList.add("right");else if(i===choice)el.classList.add("wrong");});
+ var fb=document.getElementById("fb");fb.className="feedback show "+(right?"good":"bad");
+ fb.innerHTML='<div class="fh">'+(right?"Yes! +5 XP":"Nope —")+'</div><div>'+esc(q.why)+'</div>';
+ setTimeout(function(){if(session.done)return;session.idx++;session.answered=false;session.prep=null;renderDaily();},right?650:1600);
+}
+function finishDaily(){
+ if(session.done)return;session.done=true;
+ if(timerInt){clearInterval(timerInt);timerInt=null;}
+ var isBest=session.correct>S.dailyBest;if(isBest)S.dailyBest=session.correct;
+ saveState();
+ var h=topBar()+'<div class="card center" style="margin-top:10px"><div class="qmeta" style="justify-content:center"><span class="qtype">60-second round</span></div>';
+ h+='<div class="bigscore">'+session.correct+'</div><p class="sub" style="margin:8px auto">correct in 60 seconds'+(isBest?" — new personal best!":" · best: "+S.dailyBest)+'</p>';
+ h+='<p style="font-size:17px"><span style="color:var(--gold);font-weight:800">+'+session.xpGained+' XP</span>'+(session.bestCombo>=3?' · best combo ×'+session.bestCombo:"")+'</p></div>';
+ h+='<button class="btn" id="againBtn">Again — beat '+S.dailyBest+'</button><div style="height:10px"></div><button class="btn ghost" id="mapBtn2">World map</button>';
+ app.innerHTML=h;
+ document.getElementById("againBtn").onclick=startDaily;
+ document.getElementById("mapBtn2").onclick=function(){view={name:"home"};render();};
+}
+function renderTrophies(){
+ var h='<button class="backbtn" id="backBtn">← Map</button>'+topBar();
+ h+='<h1 style="font-size:32px">Trophy shelf</h1><p class="sub">Boss trophies and milestones. '+S.answered+' questions answered, '+S.correct+' correct'+(S.answered?' ('+Math.round(S.correct/S.answered*100)+'%)':"")+', best combo ×'+S.bestCombo+'.</p>';
+ h+='<div class="trophies">';
+ WORLDS.forEach(function(w,wi){var got=!!S.bosses[wi];
+  h+='<div class="trophy'+(got?"":" off")+'"><div class="ic" style="color:'+w.color+'">'+w.icon+'</div><div class="tn">'+esc(w.name)+' Boss</div><div class="td">'+(got?"Beaten. Pattern owned.":"Beat the World "+wi+" boss to earn this.")+'</div></div>';});
+ var miles=[[100,"First 100 XP","Pattern Spotter status."],[600,"600 XP","Window Slider status."],[1600,"1,600 XP","Recursion Ranger status."],[3500,"3,500 XP","Interview Ready status."]];
+ miles.forEach(function(m){var got=S.xp>=m[0];h+='<div class="trophy'+(got?"":" off")+'"><div class="ic" style="color:var(--gold)">★</div><div class="tn">'+m[1]+'</div><div class="td">'+m[2]+(got?" Earned.":" You have "+S.xp+" XP.")+'</div></div>';});
+ h+='</div>';
+ app.innerHTML=h;
+ document.getElementById("backBtn").onclick=function(){view={name:"home"};render();};
+}
+render();
+</script>
+</body>
+</html>
